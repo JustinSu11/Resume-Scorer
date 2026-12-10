@@ -1,4 +1,4 @@
-from matcher import extract_text, to_chunks, tfidf_score, match, gaps
+from matcher import extract_text, to_chunks, tfidf_score, match, gaps, score_text, rank_jobs
 from pathlib import Path
 import pytest
 
@@ -65,3 +65,48 @@ def test_good_fits_beat_bad_fits(resume_chunks):
     print("\nGOOD:", {k: round(v, 1) for k, v in good.items()})
     print("BAD: ", {k: round(v, 1) for k, v in bad.items()})
     assert min(good.values()) > max(bad.values())
+
+
+def read_jd(path):
+    return path.read_text(encoding="utf-8")
+
+
+def test_score_text_returns_score_and_gaps(resume_text):
+    result = score_text(resume_text, read_jd(FIXTURES / "jd_good_openai.txt"))
+    assert set(result) == {"score", "gaps"}
+    assert 0 <= result["score"] <= 100
+    assert isinstance(result["gaps"], list)
+
+
+def test_score_text_matches_match(resume_text, resume_chunks):
+    jd = read_jd(FIXTURES / "jd_good_openai.txt")
+    expected = score_jd(resume_chunks, FIXTURES / "jd_good_openai.txt")
+    assert score_text(resume_text, jd)["score"] == pytest.approx(expected, abs=0.1)
+
+
+def test_score_text_rejects_empty_input(resume_text):
+    with pytest.raises(ValueError):
+        score_text(resume_text, "")
+
+
+def test_rank_jobs_returns_every_job_sorted(resume_text):
+    jds = [read_jd(p) for p in GOOD_JDS + BAD_JDS]
+    results = rank_jobs(resume_text, jds)
+    assert len(results) == len(jds)
+    scores = [r["score"] for r in results]
+    assert scores == sorted(scores, reverse=True)
+    assert all(set(r) == {"job_index", "score", "top_gaps"} for r in results)
+
+
+def test_rank_jobs_puts_good_fits_on_top(resume_text):
+    jds = [read_jd(p) for p in GOOD_JDS + BAD_JDS]
+    results = rank_jobs(resume_text, jds)
+    top_indexes = {r["job_index"] for r in results[: len(GOOD_JDS)]}
+    assert top_indexes == set(range(len(GOOD_JDS)))
+
+
+def test_rank_jobs_matches_score_text(resume_text):
+    jds = [read_jd(p) for p in GOOD_JDS + BAD_JDS]
+    batched = {r["job_index"]: r["score"] for r in rank_jobs(resume_text, jds)}
+    for i, jd in enumerate(jds):
+        assert batched[i] == pytest.approx(score_text(resume_text, jd)["score"], abs=0.1)

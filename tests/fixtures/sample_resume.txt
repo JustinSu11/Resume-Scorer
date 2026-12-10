@@ -1,0 +1,15 @@
+Jane Doe
+Education
+B.S. Computer Science, Example State University, May 2026
+Experience
+Software Engineering Intern, Example Corp (Summer 2025)
+Built REST APIs in Python and FastAPI serving 10k daily requests
+Designed PostgreSQL schemas and wrote SQL queries for reporting dashboards
+Wrote unit tests with pytest and set up CI with GitHub Actions
+Projects
+Built a React and TypeScript web app for tracking study habits with a Node backend
+Trained a text classifier with scikit-learn and deployed it as a Flask web service
+Created a chatbot using a large language model API with retrieval over course notes
+Containerized services with Docker and deployed them to AWS
+Skills
+Python, JavaScript, TypeScript, React, SQL, PostgreSQL, Git, Docker, AWS

@@ -2,7 +2,8 @@ import spaces
 import gradio as gr
 import pandas as pd
 import os
-from matcher import extract_text, to_chunks, match, gaps
+import matcher
+from matcher import extract_text, score_text
 
 @spaces.GPU(duration=20)
 def analyze(pdf_path: str, job_desc: str) -> tuple[float, pd.DataFrame]:
@@ -15,15 +16,38 @@ def analyze(pdf_path: str, job_desc: str) -> tuple[float, pd.DataFrame]:
         raise gr.Error("Job description cannot be less than 30 words.")
 
     resume_text = extract_text(pdf_path)
-    resume_chunks = to_chunks(resume_text)
-    job_desc_chunks = to_chunks(job_desc)
-    score, best_matches, idx = match(resume_chunks, job_desc_chunks)
-    rows = gaps(job_desc_chunks, resume_chunks, best_matches, idx)
+    try:
+        result = score_text(resume_text, job_desc)
+    except ValueError as e:
+        raise gr.Error(str(e))
+    gap_table = pd.DataFrame(result["gaps"], columns=["requirement", "score", "closest_bullet"])
+    return result["score"], gap_table
 
-    gap_table = pd.DataFrame(rows, columns=["requirement", "score", "closest_bullet"])
-    return round(score, 1), gap_table
+@spaces.GPU(duration=60)
+def rank_jobs(resume_text: str, job_descs: list[str]) -> list[dict]:
+    """Rank job descriptions by how well a resume fits each one.
 
-demo = gr.Interface(fn=analyze, inputs=[gr.File(file_types=[".pdf"], label="Resume (PDF)"), gr.Textbox(lines=12, label="Job description")], outputs=[gr.Number(label="Match score"), gr.Dataframe(label="Missing requirements")], title="Resume Scorer", flagging_mode="never")
+    Args:
+        resume_text: Plain text of the candidate's resume.
+        job_descs: Up to 25 job descriptions as plain text.
+
+    Returns:
+        One dict per job (job_index, score, top_gaps), best fit first.
+        Scores are relative, so use them for ranking. Higher is better,
+        and they typically fall between 20 and 50.
+    """
+    if len(job_descs) > 25:
+        raise gr.Error("Max 25 jobs per call.")
+    try:
+        return matcher.rank_jobs(resume_text, job_descs)
+    except ValueError as e:
+        raise gr.Error(str(e))
+
+main_ui = gr.Interface(fn=analyze, inputs=[gr.File(file_types=[".pdf"], label="Resume (PDF)"), gr.Textbox(lines=12, label="Job description")], outputs=[gr.Number(label="Match score"), gr.Dataframe(label="Missing requirements")], title="Resume Scorer", flagging_mode="never")
+
+rank_ui = gr.Interface(fn=rank_jobs, inputs=[gr.Textbox(lines=8, label="Resume text"), gr.JSON(label="Job descriptions (list)")], outputs=gr.JSON(label="Ranked jobs"), flagging_mode="never")
+
+demo = gr.TabbedInterface([main_ui, rank_ui], "Check one job", "Rank jobs (API)")
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(mcp_server=True)
