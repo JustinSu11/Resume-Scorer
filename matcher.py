@@ -9,16 +9,17 @@ model = SentenceTransformer("all-MiniLM-L6-v2")
 def extract_text(pdf_path) -> str:
     reader = PdfReader(pdf_path)
     if len(reader.pages) > 2:
-        print(f"Resume cannot be longer than 2 pages. This resume is ", {len(reader.pages)}, " pages.")
+        raise ValueError(f"Resume is {len(reader.pages)} pages, max is 2")
     resume_text = ""
     for page in reader.pages:
-        resume_text = resume_text + " " + page.extract_text(0)
+        resume_text = resume_text + " " + page.extract_text()
     return resume_text
 
 def to_chunks(text) -> list[str]:
-    chunks = re.split(r"[•-*\r?\n]", text)
+    chunks = re.split(r"[\r\n•]+", text)
     result = []
     for chunk in chunks:
+        chunk = chunk.strip(" -&\t")
         if len(chunk.split()) >= 4:
             result.append(chunk)
     return result
@@ -43,3 +44,4 @@ def gaps(job_desc_chunks, resume_chunks, best_matches, idx, threshold=0.45):
         if best_matches[i] < threshold:
             rows.append({"requirement": req, "score": round(best_matches[i], 2), "closest_bullet": resume_chunks[idx[i]]})
     return rows
+

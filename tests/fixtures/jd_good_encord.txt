@@ -1,0 +1,9 @@
+Associate Software Engineer, Graduate - Encord
+Take end-to-end ownership of your projects, from product, design and architectural decisions through deployment, monitoring, and measuring user impact
+Work across the full stack, covering everything from deployment to styling
+Take initiative, be proactive in problem-solving, and continuously seek improvements
+Tackle complex domains and immense scale with simple, elegant solutions
+Collaborate with a lean, high-trust team to solve challenging problems together
+Currently pursuing or holding a Bachelor's or Master's degree in Computer Science, Physics, Engineering, or a related technical field
+Proficient in one or more programming languages such as Python, Go, C#, C++, Java, Ruby on Rails, or JavaScript
+Familiarity with any of the following is a bonus: React, Kubernetes, GCP, PyTorch, CUDA, Ray

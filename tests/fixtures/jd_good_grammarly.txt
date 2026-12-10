@@ -1,0 +1,15 @@
+Software Engineer, Early Career - Grammarly
+Ship production-grade code that serves 40 million daily active users across Superhuman's AI productivity tools
+Build and iterate on features for Grammarly, Coda, Superhuman Mail, and Go
+Develop AI-native features using large language models, natural language processing, and intelligent automation
+Collaborate with product, design, and engineering teams on user experiences
+Learn how to design, test, deploy, and scale large distributed systems
+Contribute to technical discussions and take ownership of real projects with mentorship
+Bachelor's or Master's degree in computer science, engineering, or a related field, or equivalent practical experience, graduating in 2026 or 2027
+Strong grasp of data structures, algorithms, and software design
+Proficiency in at least one programming language
+Experience building software through internships, personal projects, open source, hackathons, or coursework
+Familiarity with AI coding agents for productivity
+Understanding of system design, databases, and back-end architecture
+Strong communication and cross-functional collaboration skills
+Ability to work independently with minimal guidance and manage priorities in a fast-paced environment

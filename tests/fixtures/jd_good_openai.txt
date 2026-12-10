@@ -1,0 +1,11 @@
+Software Engineer, Applied Emerging Talent (2027) - OpenAI
+Own the end-to-end development of new customer-facing features and product experiences for ChatGPT and the OpenAI API
+Talk with users to understand their problems and design solutions
+Collaborate with engineers, researchers, product managers, designers, and operations staff to build cutting-edge products
+Optimize applications for speed and scale
+Bachelor's or Master's degree in computer science, computer engineering, or a related technical field, or equivalent practical experience
+0-1 years of experience in software engineering or a related field
+Proficiency with JavaScript, React, and some backend languages such as Python
+Some experience with relational databases such as Postgres or MySQL
+Interest in AI/ML, direct experience not required
+Ability to move quickly in an environment where requirements may be loosely defined
