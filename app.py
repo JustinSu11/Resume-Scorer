@@ -1,8 +1,10 @@
+import spaces
 import gradio as gr
 import pandas as pd
 import os
 from matcher import extract_text, to_chunks, match, gaps
 
+@spaces.GPU(duration=20)
 def analyze(pdf_path: str, job_desc: str) -> tuple[float, pd.DataFrame]:
     if pdf_path is None:
         raise gr.Error("Please upload a resume PDF.")
